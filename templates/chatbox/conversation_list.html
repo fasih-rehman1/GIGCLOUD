@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}My Conversations — GigCloud{% endblock %}
+
+{% block content %}
+
+<!-- ── Page header ─────────────────────────────────────────── -->
+<div class="page-header anim-up">
+    <div>
+        <span class="section-label"><i class="fa-solid fa-comment-dots me-1"></i>Messages</span>
+        <h1 class="page-title">My Conversations</h1>
+    </div>
+</div>
+
+<!-- ── Conversation list ───────────────────────────────────── -->
+{% for c in conversations %}
+    <div class="booking-card anim-up" style="animation-delay:{{ forloop.counter0 }}00ms;">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+
+            <!-- Avatar + info -->
+            <div class="d-flex align-items-center gap-3">
+                {% if c.gig.image %}
+                    <img src="{{ c.gig.image.url }}" alt="{{ c.gig.title }}"
+                         style="width:56px;height:56px;object-fit:cover;border-radius:var(--radius);
+                                border:2px solid var(--border);flex-shrink:0;">
+                {% elif c.gig.external_image_url %}
+                    <img src="{{ c.gig.external_image_url }}" alt="{{ c.gig.title }}"
+                         style="width:56px;height:56px;object-fit:cover;border-radius:var(--radius);
+                                border:2px solid var(--border);flex-shrink:0;">
+                {% else %}
+                    <div style="width:56px;height:56px;border-radius:var(--radius);flex-shrink:0;
+                                background:linear-gradient(135deg,var(--violet-light),var(--cyan-light));
+                                display:flex;align-items:center;justify-content:center;
+                                border:2px solid var(--border);">
+                        <i class="fa-solid fa-briefcase" style="color:var(--violet);font-size:1.3rem;"></i>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <div style="font-weight:700;font-size:0.95rem;color:var(--txt);">{{ c.gig.title }}</div>
+                    <div class="mt-1" style="font-size:0.8rem;color:var(--txt-muted);">
+                        <i class="fa-solid fa-user me-1"></i>{{ c.client.username }}
+                        <span style="color:var(--txt-dim);margin:0 0.35rem;">·</span>
+                        <i class="fa-solid fa-user-tie me-1"></i>{{ c.freelancer.username }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action -->
+            <a class="btn btn-warning btn-pill btn-sm" href="{% url 'chatbox:room' c.pk %}">
+                <i class="fa-solid fa-comment-dots me-1"></i>Open Chat
+            </a>
+        </div>
+    </div>
+
+{% empty %}
+    <div class="empty-state card-soft p-5 anim-up">
+        <span class="empty-icon" style="font-size:3rem;">💬</span>
+        <h2 class="h4 fw-bold mb-2" style="color:var(--txt);">No conversations yet</h2>
+        <p style="color:var(--txt-muted);margin-bottom:1.5rem;">
+            Browse gigs and contact a freelancer to start chatting.
+        </p>
+        <a class="btn btn-warning" href="{% url 'gigs:list' %}">
+            <i class="fa-solid fa-binoculars me-2"></i>Explore Gigs
+        </a>
+    </div>
+{% endfor %}
+
+{% endblock %}

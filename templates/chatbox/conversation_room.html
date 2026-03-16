@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+{% block title %}Chat: {{ conversation.gig.title }} — GigCloud{% endblock %}
+
+{% block content %}
+
+<div class="row g-4">
+
+    <!-- ── LEFT: Chat window ───────────────────────────────── -->
+    <div class="col-lg-8 anim-up">
+        <div class="card-soft" style="border-radius:var(--radius-lg);overflow:hidden;">
+
+            <!-- Chat header -->
+            <div style="background:linear-gradient(135deg,var(--violet),var(--indigo));
+                        padding:1.25rem 1.5rem;display:flex;align-items:center;gap:0.85rem;">
+                {% if conversation.gig.image %}
+                    <img src="{{ conversation.gig.image.url }}" alt="{{ conversation.gig.title }}"
+                         style="width:44px;height:44px;object-fit:cover;border-radius:0.6rem;
+                                border:2px solid rgba(255,255,255,0.35);flex-shrink:0;">
+                {% elif conversation.gig.external_image_url %}
+                    <img src="{{ conversation.gig.external_image_url }}" alt="{{ conversation.gig.title }}"
+                         style="width:44px;height:44px;object-fit:cover;border-radius:0.6rem;
+                                border:2px solid rgba(255,255,255,0.35);flex-shrink:0;">
+                {% else %}
+                    <div style="width:44px;height:44px;border-radius:0.6rem;flex-shrink:0;
+                                background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;">
+                        <i class="fa-solid fa-briefcase" style="color:#fff;font-size:1.1rem;"></i>
+                    </div>
+                {% endif %}
+                <div>
+                    <h1 class="h5 mb-0" style="color:#fff;font-weight:700;">{{ conversation.gig.title }}</h1>
+                    <div style="font-size:0.78rem;color:rgba(255,255,255,0.7);margin-top:0.1rem;">
+                        <i class="fa-solid fa-user me-1"></i>{{ conversation.client.username }}
+                        <span style="margin:0 0.4rem;opacity:0.5;">·</span>
+                        <i class="fa-solid fa-user-tie me-1"></i>{{ conversation.freelancer.username }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message window -->
+            <div id="chatWindow" class="chat-window" style="border-radius:0;border-left:none;border-right:none;border-top:none;"></div>
+
+            <!-- Input area -->
+            <div style="padding:1.25rem;border-top:1.5px solid var(--border);background:var(--surface-soft);">
+                <form id="chatForm" method="post" action="{% url 'chatbox:send' conversation.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        {{ message_form.content }}
+                    </div>
+                    <div class="row g-2 align-items-end">
+                        <div class="col">
+                            <label class="form-label" style="font-size:0.75rem;">
+                                <i class="fa-solid fa-dollar-sign me-1"></i>Offer Rate (optional)
+                            </label>
+                            {{ message_form.offer_rate }}
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-warning btn-pill" type="submit" style="padding:0.6rem 1.5rem;">
+                                <i class="fa-solid fa-paper-plane me-1"></i>Send
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: Booking panel ─────────────────────────────── -->
+    <div class="col-lg-4">
+
+        <!-- Negotiation -->
+        <div class="card-soft p-4 mb-3 anim-up anim-up-d1">
+            <h2 class="h6 fw-bold mb-3" style="color:var(--txt);">
+                <i class="fa-solid fa-handshake me-2" style="color:var(--violet);"></i>Booking Negotiation
+            </h2>
+            {% if not booking or booking.status == 'negotiating' %}
+                <form method="post" action="{% url 'bookings:proposal' conversation.id %}">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label"><i class="fa-solid fa-dollar-sign me-1"></i>Rate per Hour</label>
+                        <input class="form-control" type="number" step="0.01" name="proposed_rate"
+                               placeholder="e.g. 25.00" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label"><i class="fa-solid fa-clock me-1"></i>Hours</label>
+                        <input class="form-control" type="number" name="hours"
+                               placeholder="e.g. 10" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fa-solid fa-note-sticky me-1"></i>Note</label>
+                        <textarea class="form-control" name="note" rows="3"
+                                  placeholder="Describe your requirements…"></textarea>
+                    </div>
+                    <button class="btn btn-warning w-100" type="submit">
+                        <i class="fa-solid fa-paper-plane me-1"></i>Send Proposal
+                    </button>
+                </form>
+            {% else %}
+                <div style="background:var(--violet-soft);border-radius:var(--radius);padding:0.85rem;
+                            font-size:0.85rem;color:var(--txt-muted);text-align:center;">
+                    <i class="fa-solid fa-circle-info me-1" style="color:var(--violet);"></i>
+                    Booking moved beyond negotiation.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Booking status panel -->
+        {% if booking %}
+            <div class="card-soft p-4 anim-up anim-up-d2">
+                <h2 class="h6 fw-bold mb-3" style="color:var(--txt);">
+                    <i class="fa-solid fa-calendar-check me-2" style="color:var(--emerald);"></i>Current Booking
+                </h2>
+
+                <div class="d-flex flex-column gap-2 mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span style="font-size:0.82rem;color:var(--txt-muted);">Status</span>
+                        <span class="booking-state">{{ booking.get_status_display }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span style="font-size:0.82rem;color:var(--txt-muted);">Rate</span>
+                        <span class="price-tag"><i class="fa-solid fa-dollar-sign me-1"></i>{{ booking.proposed_rate }}/hr</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span style="font-size:0.82rem;color:var(--txt-muted);">Hours</span>
+                        <span style="font-weight:700;color:var(--txt);">{{ booking.hours }}</span>
+                    </div>
+                </div>
+
+                <!-- Freelancer actions: negotiating -->
+                {% if user == booking.freelancer and booking.status == 'negotiating' %}
+                    <form method="post" action="{% url 'bookings:respond' booking.pk %}" class="mb-2">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2">
+                            <button name="action" value="accept" class="btn btn-sm flex-grow-1"
+                                    style="background:var(--emerald-light);color:var(--emerald);border:1.5px solid rgba(5,150,105,0.25);">
+                                <i class="fa-solid fa-circle-check me-1"></i>Accept
+                            </button>
+                            <button name="action" value="decline" class="btn btn-sm flex-grow-1"
+                                    style="background:var(--rose-light);color:var(--rose);border:1.5px solid rgba(225,29,72,0.25);">
+                                <i class="fa-solid fa-circle-xmark me-1"></i>Decline
+                            </button>
+                        </div>
+                    </form>
+                    <form method="post" action="{% url 'bookings:respond' booking.pk %}">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label class="form-label"><i class="fa-solid fa-dollar-sign me-1"></i>Counter Rate</label>
+                            <input class="form-control" type="number" step="0.01" name="counter_rate"
+                                   placeholder="Your counter rate" required>
+                        </div>
+                        <button name="action" value="counter" class="btn btn-outline-dark w-100 btn-sm">
+                            <i class="fa-solid fa-rotate me-1"></i>Send Counter Offer
+                        </button>
+                    </form>
+                {% endif %}
+
+                <!-- Freelancer: accepted – submit work -->
+                {% if user == booking.freelancer and booking.status == 'accepted' %}
+                    <div style="background:var(--emerald-light);border-radius:var(--radius);padding:0.75rem;
+                                font-size:0.83rem;color:var(--emerald);margin-bottom:0.75rem;text-align:center;">
+                        <i class="fa-solid fa-circle-check me-1"></i>Booking accepted. Ready to submit.
+                    </div>
+                    <form method="post" action="{% url 'bookings:submit' booking.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-warning w-100" type="submit">
+                            <i class="fa-solid fa-upload me-1"></i>Mark Work Submitted
+                        </button>
+                    </form>
+                {% endif %}
+
+                <!-- Client: submitted – approve -->
+                {% if user == booking.client and booking.status == 'submitted' %}
+                    <form method="post" action="{% url 'bookings:release' booking.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-warning w-100" type="submit">
+                            <i class="fa-solid fa-circle-check me-1"></i>Approve &amp; Release
+                        </button>
+                    </form>
+                {% endif %}
+
+                <!-- Client: accepted, waiting -->
+                {% if user == booking.client and booking.status == 'accepted' %}
+                    <div style="background:var(--cyan-light);border-radius:var(--radius);padding:0.75rem;
+                                font-size:0.83rem;color:var(--cyan);text-align:center;">
+                        <i class="fa-solid fa-clock me-1"></i>Waiting for work submission.
+                    </div>
+                {% endif %}
+
+                <!-- Released / completed -->
+                {% if booking.status == 'released' %}
+                    <div style="background:var(--emerald-light);border-radius:var(--radius);padding:0.75rem;
+                                font-size:0.83rem;color:var(--emerald);margin-bottom:0.75rem;text-align:center;">
+                        <i class="fa-solid fa-trophy me-1"></i>Completed and released!
+                    </div>
+                    {% if user == booking.client %}
+                        <a class="btn btn-warning w-100" href="{% url 'reviews:create' booking.pk %}">
+                            <i class="fa-solid fa-star me-1"></i>Leave a Review
+                        </a>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+(function() {
+    const chatWindow = document.getElementById("chatWindow");
+    const form = document.getElementById("chatForm");
+    const fetchUrl = "{% url 'chatbox:messages' conversation.pk %}";
+
+    function renderMessages(messages) {
+        chatWindow.innerHTML = "";
+        messages.forEach((message) => {
+            const row = document.createElement("div");
+            row.className = "message-row " + (message.sender === "{{ user.username }}" ? "text-end" : "text-start");
+            const bubble = document.createElement("div");
+            bubble.className = message.sender === "{{ user.username }}" ? "message-self" : "message-other";
+            bubble.innerHTML =
+                "<strong style='font-size:0.75rem;opacity:0.7;'>" + message.sender + "</strong><br>" +
+                message.content +
+                (message.offer_rate
+                    ? "<br><span style='font-size:0.75rem;opacity:0.75;'><i class='fa-solid fa-dollar-sign'></i> Offer: $" + message.offer_rate + "/hr</span>"
+                    : "");
+            row.appendChild(bubble);
+            chatWindow.appendChild(row);
+        });
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function loadMessages() {
+        fetch(fetchUrl)
+            .then((r) => r.json())
+            .then((data) => renderMessages(data.messages || []));
+    }
+
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+        const formData = new FormData(form);
+        fetch(form.action, {
+            method: "POST",
+            body: formData,
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        }).then(() => { form.reset(); loadMessages(); });
+    });
+
+    loadMessages();
+    setInterval(loadMessages, 3000);
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Freelancer Profiles — GigCloud{% endblock %}
+
+{% block content %}
+
+<div class="page-header anim-up">
+    <div>
+        <span class="section-label"><i class="fa-solid fa-users me-1"></i>Talent pool</span>
+        <h1 class="page-title">Freelancer Profiles</h1>
+    </div>
+</div>
+
+<div class="row g-3">
+    {% for profile in profiles %}
+        <div class="col-md-4 anim-up anim-up-d{{ forloop.counter }}">
+            <div class="card-soft h-100 p-4">
+
+                <!-- Avatar + name -->
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    {% if profile.profile_image %}
+                        <img class="avatar avatar-lg" src="{{ profile.profile_image.url }}" alt="{{ profile.full_name }}">
+                    {% else %}
+                        <div class="avatar avatar-lg d-flex align-items-center justify-content-center fw-bold"
+                             style="background:linear-gradient(135deg,var(--violet),var(--indigo));
+                                    color:#fff;font-size:1.5rem;border:none;">
+                            {{ profile.full_name|first|upper }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h2 class="h5 fw-bold mb-1" style="color:var(--txt);">{{ profile.full_name }}</h2>
+                        <div class="price-tag">
+                            <i class="fa-solid fa-dollar-sign me-1"></i>{{ profile.hourly_rate }}/hr
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Headline -->
+                {% if profile.headline %}
+                    <p style="font-size:0.85rem;color:var(--txt-muted);font-style:italic;margin-bottom:0.6rem;">
+                        "{{ profile.headline }}"
+                    </p>
+                {% endif %}
+
+                <!-- Skills -->
+                {% if profile.skills_summary %}
+                    <p style="font-size:0.82rem;color:var(--txt-muted);line-height:1.55;margin-bottom:1.1rem;">
+                        <i class="fa-solid fa-code me-1" style="color:var(--violet);"></i>
+                        {{ profile.skills_summary|truncatechars:90 }}
+                    </p>
+                {% endif %}
+
+                <a class="btn btn-outline-dark w-100" href="{% url 'portfolios:detail' profile.pk %}">
+                    <i class="fa-solid fa-id-card me-1"></i>View Profile
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="empty-state card-soft p-5">
+                <span class="empty-icon">👤</span>
+                <h2 class="h4 fw-bold mb-2" style="color:var(--txt);">No freelancers yet</h2>
+                <p style="color:var(--txt-muted);">Be the first to create a profile!</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

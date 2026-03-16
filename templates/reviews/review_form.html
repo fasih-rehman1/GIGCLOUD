@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Leave a Review — GigCloud{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+
+        <div class="page-header anim-up">
+            <div>
+                <span class="section-label"><i class="fa-solid fa-star me-1"></i>Feedback</span>
+                <h1 class="page-title">Leave a Review</h1>
+            </div>
+        </div>
+
+        <div class="card-soft p-5 anim-up anim-up-d1">
+
+            <!-- Rating prompt -->
+            <div style="background:linear-gradient(135deg,var(--amber-light),#fff9e6);
+                        border:1.5px solid rgba(217,119,6,0.2);border-radius:var(--radius-lg);
+                        padding:1.25rem;margin-bottom:1.75rem;text-align:center;">
+                <div style="font-size:2rem;margin-bottom:0.4rem;">⭐</div>
+                <p style="font-size:0.88rem;color:var(--txt-muted);margin:0;">
+                    Share your experience working with this freelancer. Your review helps the community!
+                </p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-4">
+                        <label class="form-label" for="{{ field.id_for_label }}">
+                            {% if field.name == 'rating' %}
+                                <i class="fa-solid fa-star me-1" style="color:var(--amber);"></i>
+                            {% elif field.name == 'comment' %}
+                                <i class="fa-solid fa-comment me-1" style="color:var(--violet);"></i>
+                            {% else %}
+                                <i class="fa-solid fa-circle-dot me-1"></i>
+                            {% endif %}
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="mt-1 d-flex align-items-center gap-1"
+                                 style="font-size:0.8rem;color:var(--rose);">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                                {{ field.errors|striptags }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button class="btn btn-warning w-100" type="submit" style="padding:0.8rem;font-size:0.95rem;">
+                    <i class="fa-solid fa-star me-2"></i>Submit Review
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

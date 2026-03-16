@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Browse Gigs — GigCloud{% endblock %}
+
+{% block content %}
+
+<!-- ── Page header ─────────────────────────────────────────── -->
+<div class="page-header anim-up">
+    <div>
+        <span class="section-label"><i class="fa-solid fa-layer-group me-1"></i>Marketplace</span>
+        <h1 class="page-title">Browse Gigs</h1>
+    </div>
+    {% if user.is_authenticated and user.is_freelancer %}
+        <a class="btn btn-warning btn-pill" href="{% url 'gigs:create' %}">
+            <i class="fa-solid fa-plus me-1"></i>Create Gig
+        </a>
+    {% endif %}
+</div>
+
+<!-- ── Search bar ──────────────────────────────────────────── -->
+<div class="anim-up anim-up-d1 mb-4">
+    <form method="get" class="position-relative">
+        <i class="fa-solid fa-magnifying-glass position-absolute"
+           style="left:1.1rem;top:50%;transform:translateY(-50%);color:var(--txt-dim);font-size:0.9rem;pointer-events:none;"></i>
+        <input class="form-control"
+               style="padding-left:2.8rem !important;border-radius:var(--radius-pill) !important;height:48px;font-size:0.92rem;"
+               type="text" name="q" value="{{ request.GET.q }}"
+               placeholder="Search by skill, category, title…">
+    </form>
+</div>
+
+<!-- ── Gig grid ────────────────────────────────────────────── -->
+<div class="row g-3">
+    {% for gig in gigs %}
+        <div class="col-md-4 anim-up anim-up-d{{ forloop.counter|add:"1" }}">
+            <div class="card-soft h-100" style="border-radius:var(--radius-lg);overflow:hidden;">
+
+                <!-- Cover image -->
+                {% if gig.image %}
+                    <div style="position:relative;">
+                        <img src="{{ gig.image.url }}" class="card-cover" alt="{{ gig.title }}">
+                        <div class="gig-badge"><i class="fa-solid fa-dollar-sign me-1"></i>{{ gig.price_per_hour }}/hr</div>
+                        {% if gig.is_booked %}
+                            <div style="position:absolute;top:0.75rem;left:0.75rem;
+                                        background:var(--rose);color:#fff;
+                                        border-radius:var(--radius-pill);padding:0.18rem 0.65rem;
+                                        font-size:0.72rem;font-weight:700;">
+                                <i class="fa-solid fa-lock me-1"></i>Booked
+                            </div>
+                        {% endif %}
+                    </div>
+                {% elif gig.external_image_url %}
+                    <div style="position:relative;">
+                        <img src="{{ gig.external_image_url }}" class="card-cover" alt="{{ gig.title }}">
+                        <div class="gig-badge"><i class="fa-solid fa-dollar-sign me-1"></i>{{ gig.price_per_hour }}/hr</div>
+                        {% if gig.is_booked %}
+                            <div style="position:absolute;top:0.75rem;left:0.75rem;
+                                        background:var(--rose);color:#fff;
+                                        border-radius:var(--radius-pill);padding:0.18rem 0.65rem;
+                                        font-size:0.72rem;font-weight:700;">
+                                <i class="fa-solid fa-lock me-1"></i>Booked
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div style="position:relative;aspect-ratio:16/9;
+                                background:linear-gradient(135deg,var(--violet-light),var(--cyan-light));
+                                display:flex;align-items:center;justify-content:center;">
+                        <i class="fa-solid fa-briefcase" style="font-size:2.5rem;color:var(--violet);"></i>
+                        <div class="gig-badge"><i class="fa-solid fa-dollar-sign me-1"></i>{{ gig.price_per_hour }}/hr</div>
+                    </div>
+                {% endif %}
+
+                <!-- Body -->
+                <div class="p-4">
+                    <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                        <span class="stat-pill"><i class="fa-solid fa-tag"></i> {{ gig.get_category_display }}</span>
+                        {% if gig.apk_url %}
+                            <a href="{{ gig.apk_url }}" target="_blank" class="stat-pill" style="text-decoration:none;">
+                                <i class="fa-brands fa-android"></i> APK
+                            </a>
+                        {% endif %}
+                        {% if gig.demo_url %}
+                            <a href="{{ gig.demo_url }}" target="_blank" class="stat-pill" style="text-decoration:none;">
+                                <i class="fa-solid fa-play"></i> Demo
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <h2 class="h5 fw-bold mb-1" style="color:var(--txt);">{{ gig.title }}</h2>
+                    <div style="font-size:0.8rem;color:var(--txt-muted);margin-bottom:0.6rem;">
+                        <i class="fa-solid fa-user me-1"></i>{{ gig.owner.username }}
+                    </div>
+                    <p style="font-size:0.87rem;color:var(--txt-muted);line-height:1.6;margin-bottom:1rem;">
+                        {{ gig.description|truncatechars:100 }}
+                    </p>
+
+                    <a class="btn btn-warning w-100" href="{% url 'gigs:detail' gig.pk %}">
+                        <i class="fa-solid fa-eye me-1"></i>View Gig
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="empty-state card-soft p-5">
+                <span class="empty-icon">🔍</span>
+                <h2 class="h4 fw-bold mb-2" style="color:var(--txt);">No gigs found</h2>
+                <p style="color:var(--txt-muted);">Try a different search term or browse all categories.</p>
+                <a class="btn btn-outline-dark" href="{% url 'gigs:list' %}">Clear Search</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

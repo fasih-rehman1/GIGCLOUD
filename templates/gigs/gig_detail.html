@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}{{ gig.title }} — GigCloud{% endblock %}
+
+{% block content %}
+
+<div class="row g-4">
+
+    <!-- ── Left: Gig details ───────────────────────────────── -->
+    <div class="col-lg-8 anim-up">
+
+        <!-- Cover image -->
+        {% if gig.image %}
+            <div style="position:relative;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem;
+                        box-shadow:var(--shadow-md);">
+                <img src="{{ gig.image.url }}" class="card-cover" style="border-radius:0;" alt="{{ gig.title }}">
+                <div class="gig-badge" style="top:1rem;right:1rem;font-size:0.82rem;padding:0.3rem 0.85rem;">
+                    <i class="fa-solid fa-dollar-sign me-1"></i>{{ gig.price_per_hour }}/hr
+                </div>
+            </div>
+        {% elif gig.external_image_url %}
+            <div style="position:relative;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem;
+                        box-shadow:var(--shadow-md);">
+                <img src="{{ gig.external_image_url }}" class="card-cover" style="border-radius:0;" alt="{{ gig.title }}">
+                <div class="gig-badge" style="top:1rem;right:1rem;font-size:0.82rem;padding:0.3rem 0.85rem;">
+                    <i class="fa-solid fa-dollar-sign me-1"></i>{{ gig.price_per_hour }}/hr
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Title & meta -->
+        <div class="card-soft p-4 mb-3">
+            <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+                <div>
+                    <div class="d-flex gap-2 mb-2 flex-wrap">
+                        <span class="stat-pill"><i class="fa-solid fa-tag"></i> {{ gig.get_category_display }}</span>
+                        {% if gig.skill_tags %}
+                            <span class="stat-pill" style="background:var(--cyan-light);color:var(--cyan);border-color:rgba(8,145,178,0.2);">
+                                <i class="fa-solid fa-code"></i> {{ gig.skill_tags|truncatechars:30 }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <h1 class="h2 fw-bold mb-1" style="color:var(--txt);">{{ gig.title }}</h1>
+                    <div style="font-size:0.85rem;color:var(--txt-muted);">
+                        <i class="fa-solid fa-user me-1"></i>By <strong>{{ gig.owner.username }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats row -->
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <div style="background:var(--violet-soft);border-radius:var(--radius);padding:0.85rem;text-align:center;">
+                        <div style="font-size:1.3rem;font-weight:800;color:var(--violet);">
+                            ${{ gig.price_per_hour }}
+                        </div>
+                        <div style="font-size:0.73rem;color:var(--txt-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">
+                            Per Hour
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div style="background:var(--cyan-light);border-radius:var(--radius);padding:0.85rem;text-align:center;">
+                        <div style="font-size:1.3rem;font-weight:800;color:var(--cyan);">
+                            {{ gig.delivery_time_days }}
+                        </div>
+                        <div style="font-size:0.73rem;color:var(--txt-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">
+                            Day{{ gig.delivery_time_days|pluralize }} Delivery
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div style="background:var(--emerald-light);border-radius:var(--radius);padding:0.85rem;text-align:center;">
+                        <div style="font-size:1.3rem;font-weight:800;color:var(--emerald);">
+                            {% if gig.is_booked %}
+                                <i class="fa-solid fa-lock" style="font-size:1.1rem;"></i>
+                            {% else %}
+                                <i class="fa-solid fa-check" style="font-size:1.1rem;"></i>
+                            {% endif %}
+                        </div>
+                        <div style="font-size:0.73rem;color:var(--txt-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">
+                            {% if gig.is_booked %}Booked{% else %}Available{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <h2 class="h5 fw-bold mb-2" style="color:var(--txt);">About this Gig</h2>
+            <p style="font-size:0.95rem;color:var(--txt-body);line-height:1.8;">{{ gig.description }}</p>
+
+            <!-- Links -->
+            {% if gig.project_url or gig.apk_url or gig.demo_url %}
+                <div class="d-flex gap-2 flex-wrap mt-3">
+                    {% if gig.project_url %}
+                        <a href="{{ gig.project_url }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Project URL
+                        </a>
+                    {% endif %}
+                    {% if gig.apk_url %}
+                        <a href="{{ gig.apk_url }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                            <i class="fa-brands fa-android me-1"></i>Download APK
+                        </a>
+                    {% endif %}
+                    {% if gig.demo_url %}
+                        <a href="{{ gig.demo_url }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                            <i class="fa-solid fa-play me-1"></i>Live Demo
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- ── Right: Actions ─────────────────────────────────── -->
+    <div class="col-lg-4">
+
+        {% if user.is_authenticated and user != gig.owner %}
+
+            <!-- Contact card -->
+            <div class="card-soft p-4 mb-3 anim-up anim-up-d1">
+                <h2 class="h5 fw-bold mb-3" style="color:var(--txt);">
+                    <i class="fa-solid fa-bolt me-2" style="color:var(--amber);"></i>Hire This Freelancer
+                </h2>
+                <div class="mb-3" style="background:var(--violet-soft);border-radius:var(--radius);padding:1rem;">
+                    <div style="font-size:0.75rem;color:var(--txt-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.2rem;">Starting at</div>
+                    <div style="font-size:1.6rem;font-weight:800;color:var(--violet);">${{ gig.price_per_hour }}<span style="font-size:0.85rem;font-weight:500;">/hr</span></div>
+                </div>
+                <form method="post" action="{% url 'chatbox:start' gig.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-warning w-100" type="submit" style="padding:0.8rem;font-size:0.95rem;">
+                        <i class="fa-solid fa-comment-dots me-2"></i>Contact Freelancer
+                    </button>
+                </form>
+            </div>
+
+            <!-- Email inquiry card -->
+            <div class="card-soft p-4 anim-up anim-up-d2">
+                <h2 class="h6 fw-bold mb-3" style="color:var(--txt);">
+                    <i class="fa-solid fa-envelope me-2" style="color:var(--cyan);"></i>Send Email Inquiry
+                </h2>
+                <form method="post" action="{% url 'gigs:contact' gig.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Your Name</label>
+                        <input class="form-control" type="text" name="name" placeholder="John Doe" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Your Email</label>
+                        <input class="form-control" type="email" name="email" placeholder="john@example.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea class="form-control" name="message" rows="4"
+                                  placeholder="Describe your project…" required></textarea>
+                    </div>
+                    <button class="btn btn-outline-dark w-100" type="submit">
+                        <i class="fa-solid fa-paper-plane me-1"></i>Send Inquiry
+                    </button>
+                </form>
+            </div>
+
+        {% elif not user.is_authenticated %}
+            <div class="card-soft p-4 anim-up">
+                <div class="text-center py-2">
+                    <div style="font-size:2.5rem;margin-bottom:0.75rem;">🔐</div>
+                    <h2 class="h5 fw-bold mb-2" style="color:var(--txt);">Login to Hire</h2>
+                    <p style="font-size:0.87rem;color:var(--txt-muted);margin-bottom:1rem;">
+                        Create an account to contact freelancers and manage bookings.
+                    </p>
+                    <a class="btn btn-warning w-100" href="{% url 'accounts:login' %}">
+                        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Sign In
+                    </a>
+                    <a class="btn btn-outline-dark w-100 mt-2" href="{% url 'accounts:register' %}">
+                        <i class="fa-solid fa-user-plus me-1"></i>Create Account
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

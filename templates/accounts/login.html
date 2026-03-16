@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Login — GigCloud{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+    <div class="w-100" style="max-width:900px; margin:0 auto;">
+
+        <div class="row g-0 overflow-hidden"
+             style="border-radius: var(--radius-xl);
+                    box-shadow: 0 24px 80px rgba(100,80,220,0.15), 0 0 0 1.5px rgba(124,58,237,0.12);
+                    border: 1.5px solid rgba(124,58,237,0.12);">
+
+            <!-- ── Left accent panel ───────────────────── -->
+            <div class="col-lg-5 auth-accent-panel d-none d-lg-flex flex-column justify-content-between">
+                <div style="position:relative; z-index:2;">
+                    <div class="auth-logo mb-5" style="-webkit-text-fill-color:#fff; background:none; color:#fff; font-size:1.1rem;">
+                        <i class="fa-solid fa-cloud me-2"></i>GIGCLOUD
+                    </div>
+                    <h2 style="font-size:1.65rem; font-weight:800; line-height:1.25; margin-bottom:0.75rem; color:#fff;">
+                        Your talent marketplace<br>awaits you.
+                    </h2>
+                    <p style="font-size:0.9rem; color:rgba(255,255,255,0.72); line-height:1.75;">
+                        Connect with top freelancers, manage gigs, track bookings and grow your business — all in one place.
+                    </p>
+                </div>
+
+                <div class="d-flex flex-column gap-3 mt-4" style="position:relative; z-index:2;">
+                    <div class="d-flex align-items-center gap-3"
+                         style="background:rgba(255,255,255,0.1); border-radius:var(--radius); padding:0.85rem 1rem;">
+                        <div style="width:36px; height:36px; border-radius:0.6rem; background:rgba(255,255,255,0.15);
+                                    display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i class="fa-solid fa-shield-halved" style="color:#fff;"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.83rem; font-weight:700; color:#fff;">Verified Profiles</div>
+                            <div style="font-size:0.76rem; color:rgba(255,255,255,0.6);">Every freelancer is vetted</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3"
+                         style="background:rgba(255,255,255,0.1); border-radius:var(--radius); padding:0.85rem 1rem;">
+                        <div style="width:36px; height:36px; border-radius:0.6rem; background:rgba(255,255,255,0.15);
+                                    display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i class="fa-solid fa-bolt" style="color:#fff;"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.83rem; font-weight:700; color:#fff;">Instant Booking</div>
+                            <div style="font-size:0.76rem; color:rgba(255,255,255,0.6);">Hire in minutes, not days</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3"
+                         style="background:rgba(255,255,255,0.1); border-radius:var(--radius); padding:0.85rem 1rem;">
+                        <div style="width:36px; height:36px; border-radius:0.6rem; background:rgba(255,255,255,0.15);
+                                    display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i class="fa-solid fa-comments" style="color:#fff;"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.83rem; font-weight:700; color:#fff;">Direct Chat</div>
+                            <div style="font-size:0.76rem; color:rgba(255,255,255,0.6);">Communicate seamlessly</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Right form panel ────────────────────── -->
+            <div class="col-lg-7 d-flex align-items-center justify-content-center p-5"
+                 style="background:#ffffff;">
+                <div class="w-100" style="max-width:380px;">
+
+                    <div class="d-lg-none mb-4">
+                        <div class="auth-logo">
+                            <i class="fa-solid fa-cloud me-1"></i>GIGCLOUD
+                        </div>
+                    </div>
+
+                    <span class="section-label">
+                        <i class="fa-solid fa-arrow-right-to-bracket me-1"></i>Welcome back
+                    </span>
+                    <h1 class="auth-heading">Sign in to your<br>account</h1>
+                    <p class="auth-sub">
+                        Don't have an account?
+                        <a href="{% url 'accounts:register' %}" style="color:var(--violet); font-weight:600;">
+                            Create one free →
+                        </a>
+                    </p>
+
+                    <form method="post" id="loginForm" novalidate>
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="mb-4">
+                                <label class="form-label" for="{{ field.id_for_label }}">
+                                    {% if field.name == 'username' %}
+                                        <i class="fa-solid fa-user me-1"></i>
+                                    {% elif field.name == 'password' %}
+                                        <i class="fa-solid fa-lock me-1"></i>
+                                    {% else %}
+                                        <i class="fa-solid fa-circle-dot me-1"></i>
+                                    {% endif %}
+                                    {{ field.label }}
+                                </label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="mt-1 d-flex align-items-center gap-1"
+                                         style="font-size:0.8rem; color:var(--rose);">
+                                        <i class="fa-solid fa-circle-exclamation"></i>
+                                        {{ field.errors|striptags }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <button class="btn btn-warning w-100" type="submit"
+                                style="padding:0.8rem; font-size:0.95rem;">
+                            <i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Sign In
+                        </button>
+                    </form>
+
+                    <div class="auth-divider">or continue with</div>
+
+                    <p class="text-center mb-0" style="font-size:0.83rem; color:var(--txt-muted);">
+                        New to GigCloud?
+                        <a href="{% url 'accounts:register' %}" style="color:var(--violet); font-weight:600;">
+                            Join as Freelancer or Client
+                        </a>
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

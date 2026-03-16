@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}My Gigs — GigCloud{% endblock %}
+
+{% block content %}
+
+<div class="page-header anim-up">
+    <div>
+        <span class="section-label"><i class="fa-solid fa-sliders me-1"></i>Manage</span>
+        <h1 class="page-title">My Gigs</h1>
+    </div>
+    <a class="btn btn-warning btn-pill" href="{% url 'gigs:create' %}">
+        <i class="fa-solid fa-plus me-1"></i>Add New Gig
+    </a>
+</div>
+
+{% for gig in gigs %}
+    <div class="booking-card anim-up" style="animation-delay:{{ forloop.counter0 }}00ms;">
+        <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+
+            <!-- Left: image + info -->
+            <div class="d-flex align-items-center gap-3">
+                {% if gig.image %}
+                    <img src="{{ gig.image.url }}" alt="{{ gig.title }}"
+                         style="width:58px;height:58px;object-fit:cover;border-radius:var(--radius);
+                                border:2px solid var(--border);flex-shrink:0;">
+                {% elif gig.external_image_url %}
+                    <img src="{{ gig.external_image_url }}" alt="{{ gig.title }}"
+                         style="width:58px;height:58px;object-fit:cover;border-radius:var(--radius);
+                                border:2px solid var(--border);flex-shrink:0;">
+                {% else %}
+                    <div style="width:58px;height:58px;border-radius:var(--radius);flex-shrink:0;
+                                background:linear-gradient(135deg,var(--violet-light),var(--cyan-light));
+                                display:flex;align-items:center;justify-content:center;
+                                border:2px solid var(--border);">
+                        <i class="fa-solid fa-image" style="color:var(--violet);font-size:1.2rem;"></i>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <div style="font-weight:700;font-size:0.95rem;color:var(--txt);margin-bottom:0.25rem;">
+                        {{ gig.title }}
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="price-tag">
+                            <i class="fa-solid fa-dollar-sign me-1"></i>{{ gig.price_per_hour }}/hr
+                        </span>
+                        {% if gig.is_booked %}
+                            <span style="background:var(--rose-light);color:var(--rose);
+                                         border:1.5px solid rgba(225,29,72,0.25);
+                                         border-radius:var(--radius-pill);padding:0.18rem 0.65rem;
+                                         font-size:0.72rem;font-weight:700;">
+                                <i class="fa-solid fa-lock me-1"></i>Booked
+                            </span>
+                        {% else %}
+                            <span style="background:var(--emerald-light);color:var(--emerald);
+                                         border:1.5px solid rgba(5,150,105,0.25);
+                                         border-radius:var(--radius-pill);padding:0.18rem 0.65rem;
+                                         font-size:0.72rem;font-weight:700;">
+                                <i class="fa-solid fa-circle-check me-1"></i>Available
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: actions -->
+            <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-dark btn-pill" href="{% url 'gigs:detail' gig.pk %}">
+                    <i class="fa-solid fa-eye me-1"></i>View
+                </a>
+                <a class="btn btn-sm btn-warning btn-pill" href="{% url 'gigs:edit' gig.pk %}">
+                    <i class="fa-solid fa-pen me-1"></i>Edit
+                </a>
+            </div>
+        </div>
+    </div>
+
+{% empty %}
+    <div class="empty-state card-soft p-5 anim-up">
+        <span class="empty-icon" style="font-size:3rem;">🎯</span>
+        <h2 class="h4 fw-bold mb-2" style="color:var(--txt);">No gigs yet</h2>
+        <p style="color:var(--txt-muted);margin-bottom:1.5rem;">
+            Create your first gig to start receiving bookings from clients.
+        </p>
+        <a class="btn btn-warning" href="{% url 'gigs:create' %}">
+            <i class="fa-solid fa-plus me-2"></i>Create My First Gig
+        </a>
+    </div>
+{% endfor %}
+
+{% endblock %}

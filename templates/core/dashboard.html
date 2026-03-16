@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — GigCloud{% endblock %}
+
+{% block content %}
+
+<!-- ── Page header ─────────────────────────────────────────── -->
+<div class="page-header anim-up">
+    <div>
+        <span class="section-label"><i class="fa-solid fa-gauge me-1"></i>Overview</span>
+        <h1 class="page-title">Dashboard</h1>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        {% if user.is_freelancer %}
+            <a class="btn btn-warning btn-pill" href="{% url 'gigs:create' %}">
+                <i class="fa-solid fa-plus me-1"></i>New Gig
+            </a>
+            <a class="btn btn-outline-dark btn-pill" href="{% url 'gigs:my' %}">
+                <i class="fa-solid fa-sliders me-1"></i>Manage Gigs
+            </a>
+            <a class="btn btn-outline-dark btn-pill" href="{% url 'portfolios:edit' %}">
+                <i class="fa-solid fa-pen-to-square me-1"></i>Edit Profile
+            </a>
+        {% endif %}
+        <a class="btn btn-outline-dark btn-pill" href="{% url 'chatbox:list' %}">
+            <i class="fa-solid fa-comment-dots me-1"></i>Open Chat
+        </a>
+    </div>
+</div>
+
+<!-- ── Quick actions (freelancer) ─────────────────────────── -->
+{% if user.is_freelancer %}
+<div class="row g-2 mb-4 anim-up anim-up-d1">
+    <div class="col-6 col-md-3">
+        <a class="quick-action" href="{% url 'gigs:create' %}">
+            <div class="quick-action-icon"><i class="fa-solid fa-plus"></i></div>
+            <span>Create Gig</span>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a class="quick-action" href="{% url 'gigs:my' %}">
+            <div class="quick-action-icon" style="background:var(--cyan-light); color:var(--cyan);">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <span>My Gigs</span>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a class="quick-action" href="{% url 'portfolios:edit' %}">
+            <div class="quick-action-icon" style="background:var(--emerald-light); color:var(--emerald);">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+            <span>Edit Profile</span>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a class="quick-action" href="{% url 'bookings:list' %}">
+            <div class="quick-action-icon" style="background:var(--amber-light); color:var(--amber);">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <span>All Bookings</span>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- ── Main grid ───────────────────────────────────────────── -->
+<div class="row g-4">
+
+    <!-- LEFT: My Gigs ───────────────────────────────────────── -->
+    <div class="col-lg-7 anim-up anim-up-d2">
+        <div class="card-soft h-100" style="border-radius:var(--radius-lg);">
+            <div class="d-flex align-items-center justify-content-between p-4 pb-0">
+                <h2 class="h5 fw-bold mb-0" style="color:var(--txt);">
+                    <i class="fa-solid fa-layer-group me-2" style="color:var(--violet);"></i>My Recent Gigs
+                </h2>
+                {% if user.is_freelancer %}
+                    <a class="btn btn-sm btn-outline-dark" href="{% url 'gigs:my' %}">View all</a>
+                {% endif %}
+            </div>
+            <div class="p-4 pt-3">
+                {% for gig in my_gigs %}
+                    <div class="list-row">
+                        <div class="d-flex align-items-center gap-3">
+                            {% if gig.image %}
+                                <img src="{{ gig.image.url }}" class="avatar" alt="{{ gig.title }}"
+                                     style="border-radius:var(--radius-sm);">
+                            {% elif gig.external_image_url %}
+                                <img src="{{ gig.external_image_url }}" class="avatar" alt="{{ gig.title }}"
+                                     style="border-radius:var(--radius-sm);">
+                            {% else %}
+                                <div class="avatar d-flex align-items-center justify-content-center"
+                                     style="background:linear-gradient(135deg,var(--violet-light),var(--cyan-light));
+                                            border-radius:var(--radius-sm); border:none;">
+                                    <i class="fa-solid fa-briefcase" style="color:var(--violet);"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div style="font-weight:600; font-size:0.9rem; color:var(--txt);">
+                                    {{ gig.title|truncatechars:45 }}
+                                </div>
+                                <div class="price-tag">
+                                    <i class="fa-solid fa-dollar-sign"></i> {{ gig.price_per_hour }}/hr
+                                </div>
+                            </div>
+                        </div>
+                        <a class="btn btn-sm btn-outline-dark" href="{% url 'gigs:edit' gig.pk %}">
+                            <i class="fa-solid fa-pen me-1"></i>Edit
+                        </a>
+                    </div>
+                {% empty %}
+                    <div class="empty-state py-5">
+                        <span class="empty-icon">🎯</span>
+                        <p style="color:var(--txt-muted); font-weight:600;">No gigs yet.</p>
+                        {% if user.is_freelancer %}
+                            <a class="btn btn-warning btn-sm" href="{% url 'gigs:create' %}">
+                                <i class="fa-solid fa-plus me-1"></i>Create your first gig
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT column ─────────────────────────────────────────── -->
+    <div class="col-lg-5">
+
+        <!-- Notifications ──────────────────────────────────── -->
+        <div class="card-soft anim-up anim-up-d3" style="border-radius:var(--radius-lg);">
+            <div class="d-flex align-items-center justify-content-between p-4 pb-0">
+                <h2 class="h5 fw-bold mb-0" style="color:var(--txt);">
+                    <i class="fa-solid fa-bell me-2" style="color:var(--amber);"></i>Notifications
+                </h2>
+                <a class="btn btn-sm btn-outline-dark" href="{% url 'notifications_app:list' %}">View all</a>
+            </div>
+            <div class="p-4 pt-3">
+                {% for n in my_notifications %}
+                    <div class="notif-item">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="metric-icon metric-icon-amber flex-shrink-0"
+                                 style="width:32px; height:32px; font-size:0.8rem; margin-top:2px; border-radius:0.5rem;">
+                                <i class="fa-solid fa-bell"></i>
+                            </div>
+                            <div>
+                                <div class="notif-title">{{ n.title }}</div>
+                                <div class="notif-body">{{ n.body }}</div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state py-3">
+                        <span class="empty-icon" style="font-size:1.75rem;">🔔</span>
+                        <p class="mb-0" style="font-size:0.85rem; color:var(--txt-muted);">No unread notifications.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Active Bookings ────────────────────────────────── -->
+        <div class="card-soft mt-3 anim-up anim-up-d4" style="border-radius:var(--radius-lg);">
+            <div class="d-flex align-items-center justify-content-between p-4 pb-0">
+                <h2 class="h5 fw-bold mb-0" style="color:var(--txt);">
+                    <i class="fa-solid fa-calendar-check me-2" style="color:var(--emerald);"></i>Active Bookings
+                </h2>
+                <a class="btn btn-sm btn-outline-dark" href="{% url 'bookings:list' %}">View all</a>
+            </div>
+            <div class="p-4 pt-3">
+                {% for b in my_active_bookings %}
+                    <div class="list-row">
+                        <div style="font-weight:600; font-size:0.88rem; color:var(--txt);">
+                            {{ b.gig.title|truncatechars:28 }}
+                        </div>
+                        <span class="booking-state">{{ b.get_status_display }}</span>
+                    </div>
+                {% empty %}
+                    <div class="empty-state py-3">
+                        <span class="empty-icon" style="font-size:1.75rem;">📅</span>
+                        <p class="mb-0" style="font-size:0.85rem; color:var(--txt-muted);">No active bookings.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

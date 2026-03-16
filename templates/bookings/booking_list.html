@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings — GigCloud{% endblock %}
+
+{% block content %}
+
+<!-- ── Page header ─────────────────────────────────────────── -->
+<div class="page-header anim-up">
+    <div>
+        <span class="section-label"><i class="fa-solid fa-calendar-check me-1"></i>Your activity</span>
+        <h1 class="page-title">Bookings</h1>
+    </div>
+    <a class="btn btn-outline-dark btn-pill" href="{% url 'gigs:list' %}">
+        <i class="fa-solid fa-binoculars me-1"></i>Explore More Gigs
+    </a>
+</div>
+
+<!-- ── Bookings list ───────────────────────────────────────── -->
+{% for booking in bookings %}
+    <div class="booking-card anim-up" style="animation-delay:{{ forloop.counter0 }}00ms">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+
+            <!-- Image + info ─────────────────────────────── -->
+            <div class="d-flex align-items-center gap-4">
+                {% if booking.gig.image %}
+                    <img src="{{ booking.gig.image.url }}" alt="{{ booking.gig.title }}"
+                         style="width:68px; height:68px; object-fit:cover;
+                                border-radius:var(--radius); border:2px solid var(--border);
+                                flex-shrink:0;">
+                {% elif booking.gig.external_image_url %}
+                    <img src="{{ booking.gig.external_image_url }}" alt="{{ booking.gig.title }}"
+                         style="width:68px; height:68px; object-fit:cover;
+                                border-radius:var(--radius); border:2px solid var(--border);
+                                flex-shrink:0;">
+                {% else %}
+                    <div style="width:68px; height:68px; border-radius:var(--radius); flex-shrink:0;
+                                background:linear-gradient(135deg,var(--violet-light),var(--cyan-light));
+                                display:flex; align-items:center; justify-content:center;
+                                border:2px solid var(--border);">
+                        <i class="fa-solid fa-briefcase" style="font-size:1.6rem; color:var(--violet);"></i>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <h2 class="h5 fw-bold mb-1" style="color:var(--txt);">{{ booking.gig.title }}</h2>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                        <span style="font-size:0.8rem; color:var(--txt-muted);">
+                            <i class="fa-solid fa-user me-1"></i>{{ booking.client.username }}
+                        </span>
+                        <i class="fa-solid fa-arrow-right" style="font-size:0.65rem; color:var(--txt-dim);"></i>
+                        <span style="font-size:0.8rem; color:var(--txt-muted);">
+                            <i class="fa-solid fa-user-tie me-1"></i>{{ booking.freelancer.username }}
+                        </span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="booking-state">
+                            {% with s=booking.get_status_display %}
+                                {% if s == 'Pending' %}<i class="fa-solid fa-clock me-1"></i>
+                                {% elif s == 'Active' %}<i class="fa-solid fa-bolt me-1"></i>
+                                {% elif s == 'Completed' %}<i class="fa-solid fa-circle-check me-1"></i>
+                                {% elif s == 'Cancelled' %}<i class="fa-solid fa-circle-xmark me-1"></i>
+                                {% endif %}{{ s }}
+                            {% endwith %}
+                        </span>
+                        <span class="price-tag">
+                            <i class="fa-solid fa-dollar-sign me-1"></i>{{ booking.total_amount }} total
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action ──────────────────────────────────── -->
+            <a class="btn btn-outline-dark btn-pill" href="{% url 'chatbox:room' booking.conversation_id %}">
+                <i class="fa-solid fa-comment-dots me-1"></i>Open Chat
+            </a>
+
+        </div>
+    </div>
+
+{% empty %}
+    <div class="empty-state card-soft p-5 text-center anim-up">
+        <span class="empty-icon" style="font-size:3.2rem;">📋</span>
+        <h2 class="h4 fw-bold mb-2" style="color:var(--txt);">No bookings yet</h2>
+        <p style="color:var(--txt-muted); margin-bottom:1.5rem;">
+            Browse our gigs and hire talented freelancers to get started.
+        </p>
+        <a class="btn btn-warning" href="{% url 'gigs:list' %}">
+            <i class="fa-solid fa-binoculars me-2"></i>Explore Gigs
+        </a>
+    </div>
+{% endfor %}
+
+{% endblock %}
